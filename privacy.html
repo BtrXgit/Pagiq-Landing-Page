@@ -167,7 +167,7 @@
 <main>
     <section class="legal-container">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last Updated: August 2026</p>
+      <p class="updated">Last Updated: December 2026</p>
 
       <p>Welcome to PagiQ. Your privacy and data security are of paramount importance to us. This Privacy Policy outlines how PagiQ ("we," "our," or "us") collects, uses, protects, and handles your personal information when you use our website, mobile application, and related PDF tools and cloud services (collectively, the "Services").</p>
 
@@ -176,7 +176,7 @@
       <ul>
         <li><strong>On-Device Local Database (SQLite):</strong> Your document history, folder structures, file metadata, and locally stored PDFs are saved strictly on your device inside an isolated, ACID-compliant SQLite local database. Files processed offline remain 100% on your device and are never sent to our servers.</li>
         <li><strong>Account Credentials:</strong> If you sign in via Google or Email, we collect your name, email address, and profile photo URL to manage authentication state and sync settings across your devices. Guest users can access app features locally without registering.</li>
-        <li><strong>User Content:</strong> Files (PDFs, images) that you explicitly submit for online processing (e.g. AI document summarization, OCR, HTML to PDF conversion). Temporary processing files are stored in sandbox cache memory and cleaned up immediately after processing.</li>
+        <li><strong>User Content:</strong> Files (PDFs, Office documents, images) and extracted text excerpts that you explicitly submit for online processing (e.g., cloud PDF conversion/compression or AI document tools). PagiQ does not permanently store your submitted files on our servers; temporary processing artifacts are cleaned up after your request completes, subject only to transient provider processing and short-term safety-retention policies described in Section 4.</li>
         <li><strong>Technical & Diagnostic Data:</strong> Anonymized app performance logs, crash reports (via Firebase Crashlytics), and basic usage analytics (via Firebase Analytics) to ensure app stability and fix software errors.</li>
       </ul>
 
@@ -200,16 +200,19 @@
       <ul>
         <li>To execute document features requested by you (scanning, editing, converting, watermarking, signing, and organizing PDFs).</li>
         <li>To synchronize your document catalog and Google Drive backups across your authorized devices.</li>
-        <li>To provide core services and maintain security verification.</li>
+        <li>To process premium subscriptions and maintain security verification.</li>
         <li>To troubleshoot app crashes, diagnose runtime bugs, and optimize battery/memory consumption.</li>
       </ul>
 
-      <h2>4. Artificial Intelligence (AI) Processing</h2>
-      <p>PagiQ incorporates AI features such as document summarization, page analysis, and OCR text extraction. When using these features:</p>
+      <h2>4. Cloud Document Processing, AI &amp; Content Safety</h2>
+      <p>While core PDF scanning, merging, splitting, signing, watermarking, redaction, and OCR run locally on your device, optional cloud conversion and AI features (such as PDF/Office conversions, PDF compression, summarization, translation, question generation, chat assistance, and resume writing) rely on vetted third-party processing providers. When using these features:</p>
       <ul>
-        <li>Files are sent over encrypted TLS 1.3 connections to secure processing endpoints.</li>
-        <li>Your files are used solely to generate the specific result requested and are purged immediately after processing.</li>
-        <li>We do not retain or utilize your document content for training external or third-party AI models.</li>
+        <li><strong>Encrypted Transmission:</strong> Files, prompts, and extracted text excerpts are sent over encrypted HTTPS (TLS) connections via secure Firebase Cloud Functions.</li>
+        <li><strong>Cloud PDF Conversion &amp; Compression Processors:</strong> Cloud conversion and compression jobs (Word to PDF, PDF to Word/Excel/PPT, and PDF compression) are processed transiently through <strong>Adobe PDF Services</strong> and <strong>iLovePDF</strong>. Uploaded and converted files are temporary job assets that automatically expire and are deleted by the provider after processing.</li>
+        <li><strong>AI Inference Providers &amp; Retention:</strong> AI text requests are routed through <strong>OpenRouter</strong> to vetted paid-tier inference providers (including <strong>Google</strong> and Zero Data Retention open-weight model endpoints). PagiQ does not store your prompts or AI responses on its own servers after processing; underlying providers may retain requests for a limited period strictly for abuse prevention, safety monitoring, and security compliance under their paid API terms.</li>
+        <li><strong>No AI Model Training:</strong> PagiQ disables all OpenRouter data-training and prompt-publishing options (paid training, free training, prompt publishing, and workspace data discounts are all OFF). Your document content, files, and prompts are <strong>never</strong> used to train or fine-tune external or third-party AI models.</li>
+        <li><strong>Prohibited Content (NSFW / 18+):</strong> Uploading, submitting, or prompting sexually explicit, pornographic, NSFW, adult-only (18+), exploitative, or otherwise abusive content in PagiQ AI tools is strictly prohibited.</li>
+        <li><strong>On-Device Pre-Screening &amp; In-App Reporting:</strong> Prompts, messages, and document excerpts submitted to AI tools are screened locally on your device before transmission, and NSFW/18+ inputs are blocked immediately. Users can also flag or report AI-generated responses directly inside the app.</li>
       </ul>
 
       <h2>5. Global Privacy Rights & Regulatory Compliance</h2>
