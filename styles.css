@@ -405,6 +405,7 @@ ul {
 }
 
 .navbar-inner {
+  position: relative;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -5748,22 +5749,34 @@ section.section,
   }
 }
 
-/* ---- Thin scroll progress bar (element injected by script.js) ---- */
-#scrollProgress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 1004;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, #2563EB, #3B82F6 55%, #60A5FA);
+/* ---- Scroll progress outline around the floating header pill ---- */
+.nav-progress-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.nav-progress-ring.is-visible {
+  opacity: 1;
+}
+
+.nav-progress-path {
+  fill: none;
+  stroke: url(#navProgressGrad);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #scrollProgress {
+  .nav-progress-ring {
     display: none;
   }
 }

@@ -462,31 +462,61 @@ function initAppStoreComingSoon() {
 
 function initScrollProgress() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bar = document.createElement("div");
-    bar.id = "scrollProgress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
+    const navInner = document.querySelector("#navbar .navbar-inner");
+    if (!navInner) return;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "nav-progress-ring");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = `<defs><linearGradient id="navProgressGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2563EB"/><stop offset="55%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs><rect class="nav-progress-path" pathLength="1" x="1" y="1" width="100" height="60" rx="30" ry="30"/>`;
+    navInner.appendChild(svg);
+
+    const rect = svg.querySelector(".nav-progress-path");
+    const syncGeometry = () => {
+        const box = navInner.getBoundingClientRect();
+        const w = Math.max(2, Math.round(box.width));
+        const h = Math.max(2, Math.round(box.height));
+        const svgW = w + 2;
+        const svgH = h + 2;
+        const radius = (h / 2).toFixed(2);
+        svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+        rect.setAttribute("width", String(w));
+        rect.setAttribute("height", String(h));
+        rect.setAttribute("rx", radius);
+        rect.setAttribute("ry", radius);
+    };
+
     let ticking = false;
     const update = () => {
         const el = document.documentElement;
         const max = el.scrollHeight - el.clientHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset || 0) / max)) : 0;
-        bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+        rect.style.strokeDashoffset = (1 - p).toFixed(4);
+        svg.classList.toggle("is-visible", p > 0.002);
         ticking = false;
     };
-    window.addEventListener("scroll", () => {
+    const requestUpdate = () => {
         if (!ticking) {
             requestAnimationFrame(update);
             ticking = true;
         }
-    }, { passive: true });
-    window.addEventListener("resize", () => {
-        if (!ticking) {
-            requestAnimationFrame(update);
-            ticking = true;
-        }
-    }, { passive: true });
+    };
+
+    syncGeometry();
     update();
+
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(() => {
+            syncGeometry();
+            requestUpdate();
+        }).observe(navInner);
+    }
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", () => {
+        syncGeometry();
+        requestUpdate();
+    }, { passive: true });
 }
 
 function initAnalytics() {
