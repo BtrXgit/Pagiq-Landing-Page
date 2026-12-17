@@ -5752,9 +5752,10 @@ section.section,
 /* ---- Scroll progress outline around the floating header pill ---- */
 .nav-progress-ring {
   position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
+  top: -1px;
+  left: -1px;
+  max-width: none;
+  max-height: none;
   pointer-events: none;
   z-index: 2;
   overflow: visible;
@@ -5771,7 +5772,7 @@ section.section,
   stroke: url(#navProgressGrad);
   stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
 }
 

@@ -469,26 +469,37 @@ function initScrollProgress() {
     const svg = document.createElementNS(svgNS, "svg");
     svg.setAttribute("class", "nav-progress-ring");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = `<defs><linearGradient id="navProgressGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2563EB"/><stop offset="55%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs><rect class="nav-progress-path" pathLength="1" x="1" y="1" width="100" height="60" rx="30" ry="30"/>`;
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.innerHTML = `<defs><linearGradient id="navProgressGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2563EB"/><stop offset="55%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs><rect class="nav-progress-path" pathLength="1" x="0.5" y="0.5" width="100" height="60" rx="30" ry="30"/>`;
     navInner.appendChild(svg);
 
     const rect = svg.querySelector(".nav-progress-path");
+    let lastW = 0;
+    let lastH = 0;
     const syncGeometry = () => {
         const box = navInner.getBoundingClientRect();
-        const w = Math.max(2, Math.round(box.width));
-        const h = Math.max(2, Math.round(box.height));
-        const svgW = w + 2;
-        const svgH = h + 2;
-        const radius = (h / 2).toFixed(2);
-        svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
-        rect.setAttribute("width", String(w));
-        rect.setAttribute("height", String(h));
-        rect.setAttribute("rx", radius);
-        rect.setAttribute("ry", radius);
+        const w = Math.max(2, box.width);
+        const h = Math.max(2, box.height);
+        if (Math.abs(w - lastW) < 0.05 && Math.abs(h - lastH) < 0.05) return;
+        lastW = w;
+        lastH = h;
+        const wStr = w.toFixed(2);
+        const hStr = h.toFixed(2);
+        const rw = Math.max(1, w - 1).toFixed(2);
+        const rh = Math.max(1, h - 1).toFixed(2);
+        const r = Math.max(0.5, (h - 1) / 2).toFixed(2);
+        svg.style.width = wStr + "px";
+        svg.style.height = hStr + "px";
+        svg.setAttribute("viewBox", `0 0 ${wStr} ${hStr}`);
+        rect.setAttribute("width", rw);
+        rect.setAttribute("height", rh);
+        rect.setAttribute("rx", r);
+        rect.setAttribute("ry", r);
     };
 
     let ticking = false;
     const update = () => {
+        syncGeometry();
         const el = document.documentElement;
         const max = el.scrollHeight - el.clientHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset || 0) / max)) : 0;
@@ -503,15 +514,38 @@ function initScrollProgress() {
         }
     };
 
+    let transitionRaf = 0;
+    const syncDuringTransition = () => {
+        cancelAnimationFrame(transitionRaf);
+        const endAt = performance.now() + 360;
+        const step = () => {
+            syncGeometry();
+            if (performance.now() < endAt) {
+                transitionRaf = requestAnimationFrame(step);
+            }
+        };
+        transitionRaf = requestAnimationFrame(step);
+    };
+
     syncGeometry();
     update();
 
     if ("ResizeObserver" in window) {
-        new ResizeObserver(() => {
+        const ro = new ResizeObserver(() => {
             syncGeometry();
             requestUpdate();
-        }).observe(navInner);
+        });
+        try {
+            ro.observe(navInner, { box: "border-box" });
+        } catch (e) {
+            ro.observe(navInner);
+        }
     }
+    navInner.addEventListener("transitionstart", syncDuringTransition);
+    navInner.addEventListener("transitionend", () => {
+        cancelAnimationFrame(transitionRaf);
+        syncGeometry();
+    });
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", () => {
         syncGeometry();
